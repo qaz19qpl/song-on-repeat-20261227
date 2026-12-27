@@ -16,6 +16,14 @@ def main() -> int:
     output_path = os.path.join(output_dir, "entry.txt")
     with open(output_path, "w", encoding="utf-8", newline="\n") as handle:
         handle.write(LINE + "\n")
+    # Read the entry back and self-validate it before reporting success:
+    # exactly the one intended line, UTF-8 decodable, newline-terminated.
+    with open(output_path, "rb") as handle:
+        written = handle.read()
+    if written.decode("utf-8") != LINE + "\n":
+        return 1
+    if written.count(b"\n") != 1 or not written.strip():
+        return 1
     try:
         os.chmod(output_path, 0o644)
     except OSError:
